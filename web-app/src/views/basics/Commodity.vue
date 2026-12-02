@@ -20,9 +20,9 @@
       <a slot="name" slot-scope="text">{{ text }}</a>
       <span slot="customTitle"><a-icon type="smile-o"/> 商品名称</span>
       <span slot="action" slot-scope="text, record, index">
-        <a-button @click="handleUpdate(record)" type="link"><a-icon type="edit"/> Update</a-button>
+        <a-button @click="handleUpdate(record)" type="link"><a-icon type="edit"/> 修改</a-button>
       <a-divider type="vertical"/>
-         <a-button @click="handleDelete(record,index)" type="link"><a-icon type="delete"/> Delete</a-button>
+         <a-button @click="handleDelete(record,index)" type="link"><a-icon type="delete"/> 删除</a-button>
     </span>
     </a-table>
 
@@ -44,10 +44,10 @@
       </a-form-model>
       <template slot="footer">
         <a-button key="back" @click="commodityVisible = false">
-          Return
+          取消
         </a-button>
         <a-button key="submit" type="primary" :loading="modalLoading" @click="submitCommodity">
-          Submit
+          确定
         </a-button>
       </template>
     </a-modal>
@@ -77,7 +77,7 @@ const columns = [
     key: 'description',
   },
   {
-    title: '入库时间',
+    title: '创建时间',
     dataIndex: 'createAt',
     key: 'address',
   },

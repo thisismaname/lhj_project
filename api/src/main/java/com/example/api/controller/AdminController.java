@@ -32,7 +32,9 @@ public class AdminController {
 
     @PostMapping("/init")
     public Admin init(@RequestBody Admin admin) throws Exception {
-        if (adminRepository.existsAdminByRoles(Role.ROLE_SUPER_ADMIN.getValue())) throw new Exception("初始化请求错误");
+        if (adminRepository.existsAdminByRoles(Role.ROLE_SUPER_ADMIN.getValue())) {
+            throw new Exception("初始化请求错误");
+        }
         admin.setRoles(Role.ROLE_SUPER_ADMIN.getValue());
         admin.setCreateAt(new Date());
         return adminService.save(admin);

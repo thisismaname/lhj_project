@@ -4,12 +4,12 @@
       <template slot="title">
         <span>刷新页面</span>
       </template>
-      <a-button @click="clickReload" class="reload-btn" icon="reload" type="link">Reload</a-button>
+      <a-button @click="clickReload" class="reload-btn" icon="reload" type="link">刷新</a-button>
     </a-tooltip>
 
     <a-tooltip placement="bottom" class="question-btn">
       <template slot="title">
-        <span>About</span>
+        <span>关于</span>
       </template>
       <a-button class="reload-btn" icon="question-circle" type="link"/>
     </a-tooltip>
@@ -20,7 +20,7 @@
           <a-avatar class="avatar"
                     :size="26"
                     src="https://gw.alipayobjects.com/zos/antfincdn/XAosXuNZyF/BiazfanxmamNRoxxVxka.png"/>
-          <div class="avatar-btn-username">{{ details.email }}</div>
+          <div class="avatar-btn-username">{{ details.name || details.username }}</div>
         </div>
       </a-button>
       <a-menu slot="overlay">

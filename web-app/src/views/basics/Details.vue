@@ -46,7 +46,7 @@
     >
       <a-form-model :model="form">
         <a-form-model-item label="请选商品">
-          <a-select v-model="selectIndex" placeholder="请选择入库的商品">
+          <a-select v-model="selectIndex" :placeholder="submitType === 'out' ? '请选择出库的商品' : '请选择入库的商品'">
             <a-select-option :value="index" v-for="(item, index) in commodityList" :key="index">
               {{ item.name }}
             </a-select-option>
@@ -109,7 +109,7 @@ export default {
       json_fields: {
         "商品ID": "cid",
         "商品名称": "name",
-        "库存盘点数量": "count",
+        "库存数量": "count",
       },
       id: this.$route.params.id,
       loading: false,

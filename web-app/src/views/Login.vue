@@ -5,7 +5,7 @@
         <img class="logo" src="../assets/logo.svg" alt=""/>
         <div class="box-header-t">Management</div>
       </div>
-      <div class="title">Logistics Management 物流管理系统 - 管理员登录</div>
+      <div class="title">Warehouse Management 仓储管理系统 - 管理员登录</div>
       <a-tabs @change="tabClick" default-active-key="1" :tabBarStyle="{ textAlign: 'center' }">
         <a-tab-pane key="1" tab="密码登陆">
           <a-input
@@ -56,7 +56,7 @@
       <a-button :loading="submitLoading" class="submit-btn" type="primary" @click="submitLogin">
         确认登陆
       </a-button>
-      <div class="des">物流管理系统 - Copyright 刘浩杰</div>
+      <div class="des">仓储管理系统 - Copyright 刘浩杰</div>
     </div>
   </div>
 </template>

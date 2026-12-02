@@ -5,7 +5,7 @@
         <img class="logo" src="../assets/logo.svg" alt=""/>
         <div class="box-header-t">系统初始化</div>
       </div>
-      <div class="title">Logistics Management 物流管理系统 - 系统初始化</div>
+      <div class="title">Warehouse Management 仓储管理系统 - 系统初始化</div>
       <a-input
           v-model="form.username"
           size="large"
@@ -24,7 +24,7 @@
       <a-button :loading="submitLoading" class="submit-btn" type="primary" @click="submitLogin">
         初始化系统
       </a-button>
-      <div class="des">物流管理系统 - Copyright 刘浩杰</div>
+      <div class="des">仓储管理系统 - Copyright 刘浩杰</div>
     </div>
   </div>
 </template>

@@ -18,7 +18,7 @@
     </span>
       <span slot="action" slot-scope="text, record, index">
       <a-dropdown>
-        <a class="ant-dropdown-link" @click="e => e.preventDefault()">Hover me <a-icon type="down"/></a>
+        <a class="ant-dropdown-link" @click="e => e.preventDefault()">操作 <a-icon type="down"/></a>
         <a-menu slot="overlay">
           <a-menu-item>
           <a-button type="link" @click="updateEmail(index)"><a-icon type="mail"/> 邮箱修改</a-button>
@@ -99,14 +99,14 @@
           v-model="selectRoles"
           mode="multiple"
           style="width: 100%"
-          placeholder="select one country"
+          placeholder="请选择角色"
           option-label-prop="label"
       >
         <a-select-option :value="item.value"
                          :label="item.value"
                          v-for="(item ,index) in roles"
                          :key="index">
-          <span role="img" :aria-label="item.value">🇨🇳</span>{{ item.value + ' (描述: ' + item.description + ')' }}
+          {{ item.value + ' (描述: ' + item.description + ')' }}
         </a-select-option>
       </a-select>
     </a-modal>

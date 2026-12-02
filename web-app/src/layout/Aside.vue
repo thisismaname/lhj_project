@@ -4,7 +4,7 @@
       width="220">
     <div class="logo">
       <img src="../assets/logo.svg" alt="">
-      物流管理系统
+      仓储管理系统
     </div>
     <a-menu theme="dark" mode="inline">
       <a-sub-menu v-for="(item, index) in menus" :key="index">
@@ -34,33 +34,7 @@ export default {
           icon: 'home',
           children: [
             {title: '商品管理', path: '/commodity'},
-            {title: '来往单位', path: '/company'},
-            {title: '员工管理', path: '/employee'},
             {title: '仓库管理', path: '/warehouse'},
-          ]
-        },
-        {
-          title: '销售信息管理',
-          icon: 'pay-circle',
-          children: [
-            {title: '销售开票', path: '/sale/create'},
-            {title: '销售记录', path: '/sale/record'},
-          ]
-        },
-        {
-          title: '配送信息管理',
-          icon: 'car',
-          children: [
-            {title: '申请配送', path: '/delivery/create'},
-            {title: '配送列表', path: '/delivery/list'},
-          ]
-        },
-        {
-          title: '运输信息管理',
-          icon: 'rocket',
-          children: [
-            {title: '车辆资料', path: '/vehicle'},
-            {title: '驾驶员资料', path: '/driver'},
           ]
         },
         {
