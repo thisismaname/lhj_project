@@ -8,6 +8,14 @@ import lombok.Data;
 @Data
 public class LoginDto {
 
+    /**
+     * 用户名（密码登录使用）
+     */
+    private String username;
+
+    /**
+     * 邮箱（验证码登录使用）
+     */
     private String email;
 
     private String password;

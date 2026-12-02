@@ -9,12 +9,12 @@
       <a-tabs @change="tabClick" default-active-key="1" :tabBarStyle="{ textAlign: 'center' }">
         <a-tab-pane key="1" tab="密码登陆">
           <a-input
-              v-model="form.email"
+              v-model="form.username"
               size="large"
               style="margin-top: 10px"
               class="input"
-              placeholder="邮箱">
-            <a-icon slot="prefix" type="mail"/>
+              placeholder="用户名">
+            <a-icon slot="prefix" type="user"/>
           </a-input>
           <a-input-password
               v-model="form.password"
@@ -73,6 +73,7 @@ export default {
       submitType: '1', //1账号登录 2邮箱登录
       submitLoading: false,
       form: {
+        username: '',
         password: '',
         email: '',
         code: '',
@@ -100,8 +101,9 @@ export default {
     },
 
     submitLogin() {
-      if (this.checkEmail()) {
-        let type = this.submitType === '1' ? "passwrod" : "email"
+      const ok = this.submitType === '1' ? this.checkUsername() : this.checkEmail()
+      if (ok) {
+        let type = this.submitType === '1' ? "password" : "email"
         AdminLogin(type, this.form).then((res) => {
           console.log(res.data)
           if (res.status) {
@@ -119,6 +121,14 @@ export default {
 
     tabClick(key) {
       this.submitType = key
+    },
+
+    checkUsername() {
+      if (!this.form.username || this.form.username.trim().length < 3) {
+        this.$message.error('用户名至少 3 位')
+        return false
+      }
+      return true
     },
 
     checkEmail() {

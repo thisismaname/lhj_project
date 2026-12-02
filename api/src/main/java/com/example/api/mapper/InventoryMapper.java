@@ -23,4 +23,12 @@ public interface InventoryMapper {
                        @Param("name") String name,
                        @Param("delta") int delta);
 
+    /**
+     * 条件原子扣减仓库库存：仅当当前数量 &gt;= delta 时才扣减。
+     * 判断与扣减在同一条 SQL 内由数据库完成，并发下不会超卖、不会扣成负数。
+     *
+     * @return 受影响行数，0 表示该仓库无此商品或库存不足
+     */
+    int decrease(@Param("wid") String wid, @Param("cid") String cid, @Param("delta") int delta);
+
 }

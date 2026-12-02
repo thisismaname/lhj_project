@@ -7,7 +7,9 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface AdminRepository extends JpaRepository<Admin, String> {
 
-    Admin findAdminByEmailAndPassword(String email, String password);
+    Admin findAdminByUsername(String username);
+
+    boolean existsByUsername(String username);
 
     Admin findAdminByEmail(String email);
 

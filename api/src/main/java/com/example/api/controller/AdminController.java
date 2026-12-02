@@ -71,4 +71,9 @@ public class AdminController {
     public void sendEmail(String email) throws Exception {
         adminService.sendEmail(email);
     }
+
+    @GetMapping("/testThread")
+    public String hello() {
+        return "hello";
+    }
 }

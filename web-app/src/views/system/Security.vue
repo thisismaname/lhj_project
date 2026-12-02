@@ -3,19 +3,18 @@
     <div class="title">安全设置</div>
     <a-spin size="large" :spinning="spinning">
       <div>
-        <a class="item-title" type="link">账号密码</a>
-        <a-button class="btn" @click="passwordVisible = true" type="link">修改</a-button>
-        <p class="des">账号密码： {{ show ? this.$store.state.user.details.password : '********' }}
-          <a @click="show = !show" style="padding-left: 10px">
-            <a-icon :type="!show ? 'eye' : 'eye-invisible' "/>
-          </a>
-        </p>
+        <a class="item-title" type="link">登录账号</a>
+        <a-button class="btn" @click="openPassword" type="link">修改密码</a-button>
+        <p class="des">用户名：{{ details.username || '-' }}</p>
+        <p class="des">密码以 BCrypt 哈希形式存储，系统中不可查看</p>
         <a-divider/>
       </div>
       <div>
-        <a class="item-title" type="link">绑定邮箱</a>
-        <a-button class="btn" @click="emailVisible = true" type="link">修改</a-button>
-        <p class="des">已绑定邮箱： {{ this.$store.state.user.details.email }}</p>
+        <a class="item-title" type="link">个人信息</a>
+        <a-button class="btn" @click="openProfile" type="link">修改</a-button>
+        <p class="des">姓名：{{ details.name || '-' }}</p>
+        <p class="des">联系方式：{{ details.phone || '-' }}</p>
+        <p class="des">绑定邮箱：{{ details.email || '未绑定' }}</p>
         <a-divider/>
       </div>
     </a-spin>
@@ -23,24 +22,31 @@
     <a-modal
         title="密码修改"
         :visible="passwordVisible"
-        @ok="submit"
+        @ok="submitPassword"
         @cancel="passwordVisible = false"
     >
-      <a-form-model :model="admin">
-        <a-form-model-item label="密码">
-          <a-input v-model="admin.password"/>
+      <a-form-model :model="form">
+        <a-form-model-item label="新密码">
+          <a-input-password v-model="form.password" placeholder="至少 5 位"/>
         </a-form-model-item>
       </a-form-model>
     </a-modal>
+
     <a-modal
-        title="邮箱修改"
-        :visible="emailVisible"
-        @ok="submit"
-        @cancel="emailVisible = false"
+        title="个人信息修改"
+        :visible="profileVisible"
+        @ok="submitProfile"
+        @cancel="profileVisible = false"
     >
-      <a-form-model :model="admin">
+      <a-form-model :model="form">
+        <a-form-model-item label="姓名">
+          <a-input v-model="form.name"/>
+        </a-form-model-item>
+        <a-form-model-item label="联系方式">
+          <a-input v-model="form.phone"/>
+        </a-form-model-item>
         <a-form-model-item label="绑定邮箱">
-          <a-input v-model="admin.email"/>
+          <a-input v-model="form.email"/>
         </a-form-model-item>
       </a-form-model>
     </a-modal>
@@ -55,18 +61,22 @@ export default {
 
   data() {
     return {
-      admin: this.$store.state.user.details,
-      show: false,
-      emailVisible: false,
+      form: {},
       passwordVisible: false,
+      profileVisible: false,
       spinning: false,
+    }
+  },
+
+  computed: {
+    details() {
+      return this.$store.state.user.details || {}
     }
   },
 
   mounted() {
     this.load()
   },
-
 
   methods: {
 
@@ -77,16 +87,43 @@ export default {
       }, 500)
     },
 
-    submit() {
-      SaveAdmin(this.admin).then((res) => {
+    openPassword() {
+      this.form = {}
+      this.passwordVisible = true
+    },
+
+    openProfile() {
+      // 复制一份再编辑，未保存时不影响 store 中的登录信息
+      this.form = {...this.details}
+      this.profileVisible = true
+    },
+
+    submitPassword() {
+      if (!this.form.password || this.form.password.length < 5) {
+        this.$message.error('密码至少 5 位')
+        return
+      }
+      this.save({id: this.details.id, password: this.form.password}, '密码修改成功')
+      this.passwordVisible = false
+    },
+
+    submitProfile() {
+      this.save({
+        id: this.details.id,
+        name: this.form.name,
+        phone: this.form.phone,
+        email: this.form.email
+      }, '个人信息修改成功')
+      this.profileVisible = false
+    },
+
+    save(data, msg) {
+      SaveAdmin(data).then((res) => {
         if (res.status) {
-          this.$message.success("账号信息修改成功")
+          this.$message.success(msg)
           this.$store.commit('user/saveLoginUser', res.data)
         }
       })
-      this.emailVisible = false
-      this.passwordVisible = false
-      this.load()
     },
 
   }
@@ -123,5 +160,6 @@ export default {
 
 .des {
   color: rgba(0, 0, 0, .5);
+  margin-bottom: 4px;
 }
 </style>

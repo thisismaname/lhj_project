@@ -7,12 +7,12 @@
       </div>
       <div class="title">Logistics Management 物流管理系统 - 系统初始化</div>
       <a-input
-          v-model="form.email"
+          v-model="form.username"
           size="large"
           style="margin-top: 10px"
           class="input"
-          placeholder="邮箱">
-        <a-icon slot="prefix" type="mail"/>
+          placeholder="用户名">
+        <a-icon slot="prefix" type="user"/>
       </a-input>
       <a-input-password
           v-model="form.password"
@@ -41,8 +41,8 @@ export default {
       submitType: '2', //1账号登录 2邮箱登录
       submitLoading: false,
       form: {
+        username: '',
         password: '',
-        email: '',
       },
     }
   },
@@ -56,21 +56,26 @@ export default {
   methods: {
 
     submitLogin() {
-      if (this.checkEmail()) {
-        Init(this.form).then((res) => {
-          if (res.status) this.$router.push('/login')
-        })
-      }
+      if (!this.checkForm()) return
+      this.submitLoading = true
+      Init(this.form).then((res) => {
+        this.submitLoading = false
+        if (res.status) this.$router.push('/login')
+      }).catch(() => {
+        this.submitLoading = false
+      })
     },
 
-    checkEmail() {
-      const emailRegex = new RegExp('^\\w{3,}(\\.\\w+)*@[A-z0-9]+(\\.[A-z]{2,5}){1,2}$')
-      if (!emailRegex.test(this.form.email)) {
-        this.$message.error('请输入正确格式的邮箱');
+    checkForm() {
+      if (!this.form.username || this.form.username.trim().length < 3) {
+        this.$message.error('用户名至少 3 位')
         return false
-      } else {
-        return true
       }
+      if (!this.form.password || this.form.password.length < 5) {
+        this.$message.error('密码至少 5 位')
+        return false
+      }
+      return true
     },
 
   }

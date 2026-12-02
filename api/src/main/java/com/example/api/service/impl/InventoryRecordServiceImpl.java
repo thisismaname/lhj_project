@@ -68,61 +68,66 @@ public class InventoryRecordServiceImpl implements InventoryRecordService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public InventoryRecord out(InventoryRecord record) throws Exception {
 
-        //查找当前商品在该仓库的库存
-        Inventory inventory = inventoryRepository.findByWidAndCid(record.getWid(), record.getCid());
-        //查询结果为空
-        if (inventory == null) throw new Exception("仓库内不存在该商品");
-        //比较库存
-        if (inventory.getCount() < record.getCount()) throw new Exception("出库失败，库存数量不足");
-
-        Optional<Commodity> optional = commodityRepository.findById(record.getCid());
-        if (optional.isEmpty()) {
-            throw new Exception("不存在的商品id");
+        // 出库数量必须为正，否则会把库存改大
+        if (record.getCount() == null || record.getCount() <= 0) {
+            throw new Exception("出库数量必须大于0");
         }
-        Commodity commodity = optional.get();
-        commodity.setUpdateAt(new Date());
-        commodity.setCount(commodity.getCount() - record.getCount());
-        commodityRepository.save(optional.get());
-        inventory.setCount(inventory.getCount() - record.getCount());
-        inventoryRepository.save(inventory);
+
+        // 先读一次，只用于错误提示里的「当前可用数量」，不参与扣减判断
+        Inventory current = inventoryMapper.findByWidAndCid(record.getWid(), record.getCid());
+        if (current == null) {
+            throw new Exception("仓库内不存在该商品");
+        }
+
+        Date now = new Date();
+
+        // 加锁顺序 商品 -> 仓库，与 in() 保持一致，避免两个事务交叉加锁造成死锁
+        // 条件扣减：库存不足时 WHERE 不命中，影响行数为 0，判断与扣减在单条语句内完成
+        if (commodityMapper.subCount(record.getCid(), record.getCount(), now) == 0) {
+            throw new Exception("出库失败，商品总库存不足");
+        }
+        if (inventoryMapper.decrease(record.getWid(), record.getCid(), record.getCount()) == 0) {
+            throw new Exception("出库失败，仓库库存不足，当前可用 " + current.getCount());
+        }
+
+        // 写流水
+        if (record.getId() == null || record.getId().isEmpty()) {
+            record.setId(UUID.randomUUID().toString().replace("-", ""));
+        }
         record.setType(-1);
-        record.setCreateAt(new Date());
-        return recordRepository.save(record);
+        record.setCreateAt(now);
+        inventoryRecordMapper.insert(record);
+        return record;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public InventoryRecord in(InventoryRecord record) throws Exception {
-
-        //入库数量必须为正，否则会把库存改小甚至改负
+        // 入库数量必须为正，否则会把库存改小甚至改负
         if (record.getCount() == null || record.getCount() <= 0) {
             throw new Exception("入库数量必须大于0");
         }
-
         Date now = new Date();
-
-        //1) 原子自增商品总库存；受影响行数为 0 说明商品不存在
+        // 原子自增商品总库存；受影响行数为 0 说明商品不存在
         //   加锁顺序 商品 -> 仓库，与 out() 保持一致，避免死锁
         if (commodityMapper.addCount(record.getCid(), record.getCount(), now) == 0) {
             throw new Exception("不存在的商品id");
         }
-
-        //2) 原子自增仓库库存，该仓库无此商品时自动插入
+        // 原子自增仓库库存，该仓库无此商品时自动插入
         //   upsert 依赖 inventory 表 (wid, cid) 唯一键
         inventoryMapper.upsertIncrease(
                 UUID.randomUUID().toString().replace("-", ""),
                 record.getWid(), record.getCid(), record.getName(), record.getCount());
-
-        //3) 写流水
+        // 写流水
         if (record.getId() == null || record.getId().isEmpty()) {
             record.setId(UUID.randomUUID().toString().replace("-", ""));
         }
         record.setType(1);
         record.setCreateAt(now);
         inventoryRecordMapper.insert(record);
-
         return record;
     }
 

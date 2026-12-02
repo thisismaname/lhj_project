@@ -2,14 +2,13 @@ import request from "axios"
 import {message} from 'ant-design-vue'
 import router from '../router/index'
 
-// const token = localStorage.getItem("token")
-
+// 创建统一请求实例：集中配置接口前缀与超时时间
 const service = request.create({
     baseURL: 'http://localhost:8081/api',
     timeout: 50000,
 });
 
-// 2. 请求拦截器：每次请求前动态获取最新 Token
+// 请求拦截器：请求发出前从本地取出令牌并注入请求头
 service.interceptors.request.use(
     (config) => {
         // 动态从 localStorage 获取 token
@@ -28,6 +27,7 @@ service.interceptors.request.use(
     }
 );
 
+// 响应拦截器：统一解包后端返回结构，集中处理业务失败与异常
 service.interceptors.response.use(
     response => {
 

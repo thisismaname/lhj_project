@@ -41,4 +41,11 @@ public interface CommodityMapper {
      */
     int addCount(@Param("id") String id, @Param("delta") int delta, @Param("now") Date now);
 
+    /**
+     * 条件原子扣减商品总库存：仅当当前数量 &gt;= delta 时才扣减，避免扣成负数。
+     *
+     * @return 受影响行数，0 表示商品不存在或总库存不足
+     */
+    int subCount(@Param("id") String id, @Param("delta") int delta, @Param("now") Date now);
+
 }

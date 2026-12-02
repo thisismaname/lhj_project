@@ -1,6 +1,6 @@
 <template>
   <div>
-    <a-button size="large" class="editable-add-btn" @click="addVisible = true">
+    <a-button size="large" class="editable-add-btn" @click="openAdd">
       <a-icon type="plus"/>
       添加操作员
     </a-button>
@@ -44,11 +44,20 @@
         @cancel="addVisible = false"
     >
       <a-form-model :model="selectAdmin">
-        <a-form-model-item label="邮箱">
-          <a-input v-model="selectAdmin.email"/>
+        <a-form-model-item label="用户名">
+          <a-input v-model="selectAdmin.username" placeholder="登录账号，至少 3 位"/>
         </a-form-model-item>
         <a-form-model-item label="密码">
-          <a-input v-model="selectAdmin.password"/>
+          <a-input-password v-model="selectAdmin.password" placeholder="至少 5 位"/>
+        </a-form-model-item>
+        <a-form-model-item label="姓名">
+          <a-input v-model="selectAdmin.name"/>
+        </a-form-model-item>
+        <a-form-model-item label="联系方式">
+          <a-input v-model="selectAdmin.phone"/>
+        </a-form-model-item>
+        <a-form-model-item label="邮箱（选填）">
+          <a-input v-model="selectAdmin.email"/>
         </a-form-model-item>
       </a-form-model>
     </a-modal>
@@ -116,9 +125,9 @@ const columns = [
     scopedSlots: {customRender: 'email'},
   },
   {
-    title: '密码',
-    dataIndex: 'password',
-    key: 'password',
+    title: '用户名',
+    dataIndex: 'username',
+    key: 'username',
   },
   {
     title: '权限',
@@ -159,6 +168,12 @@ export default {
   },
 
   methods: {
+
+    openAdd() {
+      // 清空上次编辑残留，避免带上 id 变成「修改」
+      this.selectAdmin = {roles: ''}
+      this.addVisible = true
+    },
 
     load() {
       this.loading = true
