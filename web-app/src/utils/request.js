@@ -15,8 +15,6 @@ service.interceptors.request.use(
         // 动态从 localStorage 获取 token
         const token = localStorage.getItem("token");
         if (token) {
-            // 标准格式：Bearer <token>
-            // 注意：确保 key 是 'Authorization' (大小写敏感，通常首字母大写)
             config.headers['Authorization'] = `${token}`;
         }
         return config;

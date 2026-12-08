@@ -24,9 +24,7 @@
 
     <!--
       仓库无此商品则插入，已有则原子累加。
-      依赖 inventory 表上的 (wid, cid) 唯一键，需手工执行 DDL：
-        ALTER TABLE inventory ADD UNIQUE KEY uk_inventory_wid_cid (wid, cid);
-      这里刻意不用 MySQL 8.0.20+ 已废弃的 VALUES() 写法。
+      依赖 inventory 表上的 (wid, cid) 唯一键
     -->
     <insert id="upsertIncrease">
         INSERT INTO inventory (id, wid, cid, name, `count`)
