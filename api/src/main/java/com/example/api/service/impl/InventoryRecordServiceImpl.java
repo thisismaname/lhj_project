@@ -3,15 +3,11 @@ package com.example.api.service.impl;
 import com.example.api.mapper.CommodityMapper;
 import com.example.api.mapper.InventoryMapper;
 import com.example.api.mapper.InventoryRecordMapper;
-import com.example.api.model.entity.Commodity;
 import com.example.api.model.entity.Inventory;
 import com.example.api.model.entity.InventoryRecord;
 import com.example.api.model.vo.CommodityChartVo;
-import com.example.api.repository.CommodityRepository;
 import com.example.api.repository.InventoryRecordRepository;
-import com.example.api.repository.InventoryRepository;
 import com.example.api.service.InventoryRecordService;
-import com.example.api.utils.DataTimeUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,12 +16,6 @@ import java.util.*;
 
 @Service
 public class InventoryRecordServiceImpl implements InventoryRecordService {
-
-    @Resource
-    private InventoryRepository inventoryRepository;
-
-    @Resource
-    private CommodityRepository commodityRepository;
 
     @Resource
     private InventoryRecordRepository recordRepository;

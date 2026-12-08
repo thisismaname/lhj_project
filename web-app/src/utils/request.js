@@ -1,10 +1,13 @@
-import request from "axios"
+import axios from "axios"
 import {message} from 'ant-design-vue'
 import router from '../router/index'
 
 // 创建统一请求实例：集中配置接口前缀与超时时间
 const service = axios.create({
-    baseURL: "/api",        // 统一前缀，生产环境由 Nginx 反向代理至后端
+    // 生产构建走 Nginx 同源反向代理（/api）；本地开发直连后端 8081
+    baseURL: process.env.NODE_ENV === 'production'
+        ? '/api'
+        : 'http://localhost:8081/api',
     timeout: 50000,
 });
 
