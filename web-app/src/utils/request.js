@@ -3,8 +3,8 @@ import {message} from 'ant-design-vue'
 import router from '../router/index'
 
 // 创建统一请求实例：集中配置接口前缀与超时时间
-const service = request.create({
-    baseURL: 'http://localhost:8081/api',
+const service = axios.create({
+    baseURL: "/api",        // 统一前缀，生产环境由 Nginx 反向代理至后端
     timeout: 50000,
 });
 
@@ -13,13 +13,11 @@ service.interceptors.request.use(
     (config) => {
         // 动态从 localStorage 获取 token
         const token = localStorage.getItem("token");
-
         if (token) {
             // 标准格式：Bearer <token>
             // 注意：确保 key 是 'Authorization' (大小写敏感，通常首字母大写)
             config.headers['Authorization'] = `${token}`;
         }
-
         return config;
     },
     (error) => {
@@ -30,20 +28,28 @@ service.interceptors.request.use(
 // 响应拦截器：统一解包后端返回结构，集中处理业务失败与异常
 service.interceptors.response.use(
     response => {
-
         const res = response.data;
-
         //判断response状态
         if (!res.status) message.error('请求错误: ' + res.msg)
-
-        if (res.code === 403) router.push("/403")
-
+        if (res.code === 401) {
+            // 令牌缺失或已过期：清理本地登录态并回到登录页
+            localStorage.removeItem('token')
+            localStorage.removeItem('user')
+            if (router.currentRoute.path !== '/login') {
+                router.push('/login').catch(() => {
+                })
+            }
+        } else if (res.code === 403) {
+            router.push('/403').catch(() => {
+            })
+        }
         return res
     },
 
     error => {
         message.error(error)
-        router.push('/500')
+        router.push('/500').catch(() => {
+        })
         return Promise.reject(error)
     }
 );

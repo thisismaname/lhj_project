@@ -6,4 +6,10 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface WareHouseRepository extends JpaRepository<Warehouse, String> {
+
+    /**
+     * 按仓库名称查询，用于新增时的重名校验
+     */
+    Warehouse findByName(String name);
+
 }

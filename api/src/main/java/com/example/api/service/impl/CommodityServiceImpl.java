@@ -2,6 +2,7 @@ package com.example.api.service.impl;
 
 import com.example.api.model.entity.Commodity;
 import com.example.api.repository.CommodityRepository;
+import com.example.api.repository.InventoryRepository;
 import com.example.api.service.CommodityService;
 import org.springframework.stereotype.Service;
 
@@ -14,6 +15,9 @@ public class CommodityServiceImpl implements CommodityService {
 
     @Resource
     private CommodityRepository commodityRepository;
+
+    @Resource
+    private InventoryRepository inventoryRepository;
 
     @Override
     public Commodity save(Commodity commodity) {
@@ -28,7 +32,11 @@ public class CommodityServiceImpl implements CommodityService {
     }
 
     @Override
-    public void delete(String id) {
+    public void delete(String id) throws Exception {
+        // 仍有库存的商品不允许删除，否则仓库库存里会残留指向已删商品的记录
+        if (!inventoryRepository.findAllByCid(id).isEmpty()) {
+            throw new Exception("该商品仍有库存记录，请先出库清零后再删除");
+        }
         commodityRepository.deleteById(id);
     }
 

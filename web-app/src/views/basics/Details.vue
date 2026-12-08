@@ -25,7 +25,7 @@
       </download-excel>
       <a-button class="editable-btn" @click="recordVisible = true">
         <a-icon type="retweet"/>
-        出入库记录 Excel
+        出入库记录
       </a-button>
     </div>
 
@@ -115,7 +115,7 @@ export default {
       loading: false,
       visible: false,
       recordVisible: false,
-      selectIndex: 0,
+      selectIndex: null,
       commodityVisible: false,
       data: [],
       columns,
@@ -126,7 +126,7 @@ export default {
         cid: '',
         name: '',
         description: '',
-        count: 50,
+        count: 1,
       },
     }
   },
@@ -152,10 +152,22 @@ export default {
 
     handleSubmit(type) {
       this.submitType = type
+      // 每次打开都重置，避免沿用上一次的选择和数量
+      this.selectIndex = null
+      this.form.count = 1
+      this.form.description = ''
       this.visible = true
     },
 
     submit() {
+      if (this.selectIndex === null || this.selectIndex === undefined) {
+        this.$message.warning('请先选择商品')
+        return
+      }
+      if (!this.form.count || this.form.count <= 0) {
+        this.$message.warning('数量必须大于 0')
+        return
+      }
       this.form.cid = this.commodityList[this.selectIndex].id
       this.form.name = this.commodityList[this.selectIndex].name
       InAndOut(this.submitType, this.form).then((res) => {

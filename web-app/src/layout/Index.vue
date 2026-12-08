@@ -20,10 +20,10 @@ export default {
   components: {Aside, Header, Main, Footer},
 
   mounted() {
-    this.$message.success(
-        '欢迎管理员 ' + this.$store.state.user.details.email,
-        6,
-    );
+    // 登录已改为用户名，姓名与邮箱可能为空，按优先级回退
+    const u = this.$store.state.user.details || {};
+    const who = u.name || u.username || u.email || '';
+    this.$message.success('欢迎管理员 ' + who, 6);
   }
 
 }

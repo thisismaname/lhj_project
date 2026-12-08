@@ -25,7 +25,7 @@ public class CommodityController {
     }
 
     @DeleteMapping("")
-    public void delete(String id) {
+    public void delete(String id) throws Exception {
         commodityService.delete(id);
     }
 

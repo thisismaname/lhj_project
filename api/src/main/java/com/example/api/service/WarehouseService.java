@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface WarehouseService {
 
-    Warehouse save(Warehouse warehouse);
+    Warehouse save(Warehouse warehouse) throws Exception;
 
     List<Warehouse> findAll();
 

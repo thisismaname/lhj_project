@@ -7,6 +7,8 @@ import com.example.api.repository.AdminRepository;
 import com.example.api.service.AdminService;
 import com.example.api.utils.JwtTokenUtil;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -48,7 +50,29 @@ public class AdminController {
 
     @DeleteMapping("")
     @PreAuthorize("hasAnyRole('ROLE_SUPER_ADMIN' ,'ROLE_ADMIN')")
-    public void delete(String id) {
+    public void delete(String id) throws Exception {
+        Admin target = adminRepository.findById(id).orElse(null);
+        if (target == null) {
+            throw new Exception("账号不存在");
+        }
+
+        // 不允许删除当前登录的账号，避免把自己锁在系统外
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && target.getUsername() != null && target.getUsername().equals(auth.getName())) {
+            throw new Exception("不能删除当前登录的账号");
+        }
+
+        // 系统必须至少保留一个超级管理员
+        if (target.getRoles() != null && target.getRoles().contains(Role.ROLE_SUPER_ADMIN.getValue())) {
+            long superCount = adminRepository.findAll().stream()
+                    .filter(a -> a.getRoles() != null
+                            && a.getRoles().contains(Role.ROLE_SUPER_ADMIN.getValue()))
+                    .count();
+            if (superCount <= 1) {
+                throw new Exception("系统必须保留至少一个超级管理员");
+            }
+        }
+
         adminService.delete(id);
     }
 
@@ -74,8 +98,4 @@ public class AdminController {
         adminService.sendEmail(email);
     }
 
-    @GetMapping("/testThread")
-    public String hello() {
-        return "hello";
-    }
 }

@@ -10,7 +10,7 @@ public interface CommodityService {
 
     void update(Commodity commodity);
 
-    void delete(String id);
+    void delete(String id) throws Exception;
 
     Commodity findById(String id);
 

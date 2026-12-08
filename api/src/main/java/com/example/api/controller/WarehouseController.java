@@ -17,7 +17,7 @@ public class WarehouseController {
     private WarehouseService warehouseService;
 
     @PostMapping("")
-    public Warehouse save(@RequestBody Warehouse warehouse) {
+    public Warehouse save(@RequestBody Warehouse warehouse) throws Exception {
         return warehouseService.save(warehouse);
     }
 
